@@ -1,5 +1,5 @@
 # ==============================================================================
-# Образ Nginx — Alpine (Nuxt 3, режим SSR, reverse-proxy)
+# Образ Nginx — Alpine (Nuxt 4, режим SSR, reverse-proxy)
 # ==============================================================================
 # Назначение:
 # - Production: Nginx работает как reverse-proxy ПЕРЕД Node-контейнером с
@@ -14,7 +14,7 @@
 # Context: корень проекта (.)
 # ==============================================================================
 
-FROM nginx:1.29-alpine AS production
+FROM nginx:1.31.11-alpine AS production
 
 # Удаляем дефолтный конфиг и подставляем reverse-proxy конфиг Nuxt SSR
 RUN rm -f /etc/nginx/conf.d/default.conf

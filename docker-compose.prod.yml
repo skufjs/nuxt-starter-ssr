@@ -9,17 +9,19 @@ services:
     pull_policy: never
     container_name: nuxt-node-ssr
     restart: unless-stopped
-    # SSR читает runtime-config на сервере при запросе — прокидываем .env.production
-    env_file:
-      - .env.production
+    # Читаются при запуске: значения можно менять без пересборки.
+    # Новую переменную добавьте сюда, в .env.production и в runtimeConfig
     environment:
-      - NODE_ENV=production
-      - NITRO_HOST=0.0.0.0
-      - NITRO_PORT=3000
+      NODE_ENV: production
+      NITRO_HOST: 0.0.0.0
+      NITRO_PORT: 3000
+      NUXT_PUBLIC_APP_TITLE: ${NUXT_PUBLIC_APP_TITLE:-}
+      NUXT_PUBLIC_API_BASE: ${NUXT_PUBLIC_API_BASE:-}
+      # NUXT_API_SECRET: ${NUXT_API_SECRET:?}
     networks:
       - nuxt-ssr-network
     healthcheck:
-      test: [ "CMD-SHELL", "wget -qO- http://localhost:3000/ > /dev/null 2>&1 || exit 1" ]
+      test: [ "CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health > /dev/null 2>&1 || exit 1" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -36,11 +38,12 @@ services:
     container_name: nuxt-nginx-ssr
     restart: unless-stopped
     depends_on:
-      - nuxt-node-ssr
+      nuxt-node-ssr:
+        condition: service_healthy
     networks:
       - nuxt-ssr-network
     healthcheck:
-      test: [ "CMD-SHELL", "wget -qO- http://localhost/ > /dev/null 2>&1 || exit 1" ]
+      test: [ "CMD-SHELL", "wget -qO- http://127.0.0.1/health > /dev/null 2>&1 || exit 1" ]
       interval: 10s
       timeout: 5s
       retries: 5
