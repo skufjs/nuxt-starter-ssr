@@ -113,7 +113,7 @@ rsync -a --exclude .git --exclude .idea --exclude .DS_Store --exclude /README.md
 
 Он уже включён в `nuxt.config.ts`. Подробная настройка — в [README.md](README.md), раздел «Подробная настройка SSR».
 
-Там же включён опрос файлов (`usePolling`): без него Docker на Mac и Windows не всегда замечает правки.
+Правки и новые файлы Nuxt замечает сам. Опрос файлов (`usePolling` в `nuxt.config.ts`) отключён строкой `CHOKIDAR_USEPOLLING=false` в `docker-compose.yml`: на Mac он не нужен. Если правки не видны (так бывает на Windows), удалите эту строку, и опрос заработает.
 
 ### Шаг 4. Настройка .env
 
@@ -304,8 +304,9 @@ config.public.apiBase; // NUXT_PUBLIC_API_BASE: и в браузере
 - Убедитесь, что порт `NUXT_PORT` (3000) свободен
 
 ### HMR не работает
-- `vite.server.watch.usePolling = true` в `nuxt.config.ts`
-- `CHOKIDAR_USEPOLLING=true` (в `docker-compose.yml`) и проброс `3000:3000`
+- Новые файлы не видны: проверьте, что в `docker-compose.yml` стоит `CHOKIDAR_USEPOLLING=false`, и выполните `make up`
+- Не видны и правки (так бывает на Windows): удалите строку `CHOKIDAR_USEPOLLING` и выполните `make up`. Заработает опрос файлов, `vite.server.watch.usePolling = true` в `nuxt.config.ts`
+- Проверьте проброс порта `3000:3000`
 
 ### Prod: 502 Bad Gateway от Nginx
 - Node-контейнер упал — проверьте `make logs-node-prod`. После его перезапуска Nginx сам находит новый адрес, это занимает до 10 секунд

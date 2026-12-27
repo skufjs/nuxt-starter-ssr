@@ -17,8 +17,8 @@ services:
       # (пустая или собранная под другую ОС) не перетёрла контейнерную
       - node_modules:/app/node_modules
     environment:
-      # Нужно для стабильной работы HMR в Docker (особенно Windows/macOS)
-      - CHOKIDAR_USEPOLLING=true
+      # С true Nuxt не замечает новые файлы, пока его не перезапустишь
+      - CHOKIDAR_USEPOLLING=false
       - NUXT_HOST=0.0.0.0
       - NUXT_PORT=3000
     command: >
